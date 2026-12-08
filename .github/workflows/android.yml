@@ -1,0 +1,40 @@
+
+name: Build REAL DRIVE 3D APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'REAL_DRIVE_3D_Android_Studio_Project.zip'
+      - '.github/workflows/android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Extract Android project
+        run: |
+          unzip -q REAL_DRIVE_3D_Android_Studio_Project.zip -d source
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build APK
+        uses: gradle/gradle-build-action@v3
+        with:
+          gradle-version: '8.9'
+          build-root-directory: source/REAL_DRIVE_3D_Android
+          arguments: assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: REAL-DRIVE-3D-APK
+          path: source/REAL_DRIVE_3D_Android/app/build/outputs/apk/debug/app-debug.apk
